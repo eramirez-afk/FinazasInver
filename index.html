@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal del cliente · Jet Mach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#ffffff; --ink:#0f1b2d; --muted:#5b6880; --line:#e3e8f0;
+  --navy:#0b2545; --accent:#1f6feb; --pos:#12805c; --neg:#c0392b; --fijo:#0b2545; --var:#3b8bd9; --jm:#e07b39;
+  --shadow:0 1px 2px rgba(15,27,45,.06),0 4px 16px rgba(15,27,45,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px}
+.hidden{display:none!important}
+
+/* Login */
+#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(160deg,#0b2545 0%,#13315c 60%,#1f6feb 140%)}
+.login-card{background:var(--card);border-radius:16px;padding:32px 28px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.login-card .brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.login-card h1{margin:6px 0 2px;font-size:28px}
+.login-card p{margin:0 0 22px;color:var(--muted)}
+.login-card input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px}
+.login-card input:focus{outline:2px solid var(--accent);border-color:transparent}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;width:100%;margin-top:12px}
+.btn:disabled{opacity:.6;cursor:wait}
+.err{color:var(--neg);font-size:13px;min-height:18px;margin-top:10px}
+
+/* App */
+header{background:var(--navy);color:#fff;padding:16px 24px}
+.hwrap{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.htitle{flex:1;min-width:200px}
+.htitle .brand{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.htitle h1{margin:2px 0 0;font-size:22px}
+.htitle h1 span{font-weight:400;opacity:.75}
+.hmeta{font-size:12px;opacity:.75}
+.link{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+main{max-width:1200px;margin:0 auto;padding:20px 24px 60px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.tabs{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:12px;box-shadow:var(--shadow);overflow-x:auto;flex:1;min-width:0}
+.tab{border:0;background:transparent;padding:9px 14px;border-radius:9px;font:inherit;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--navy);color:#fff}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select{font:inherit;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.kpi .l{color:var(--muted);font-size:12px;font-weight:500}
+.kpi .v{font-size:clamp(17px,1.7vw,22px);font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi .v .usd{display:block;font-size:.72em;font-weight:600;color:var(--muted)}
+.kpi .s{color:var(--muted);font-size:12px;margin-top:4px}
+.kpi.main{background:var(--navy);color:#fff}.kpi.main .l,.kpi.main .s,.kpi.main .v .usd{color:rgba(255,255,255,.75)}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-bottom:16px}
+.card{background:var(--card);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px;min-width:0}
+.grid2 .card{margin-bottom:0}
+.card h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 small{font-weight:400;color:var(--muted)}
+.card h3 .seg{margin-left:auto}
+.seg{display:inline-flex;background:#eef1f6;border-radius:8px;padding:2px}
+.seg button{border:0;background:transparent;font:inherit;font-size:11px;font-weight:600;padding:4px 9px;border-radius:6px;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chart{position:relative;height:280px}
+.tbl{overflow-x:auto}
+.tbl.scroll{max-height:520px;overflow:auto}
+.tbl.scroll th{position:sticky;top:0;z-index:1}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--card)}
+td.n,th.n{text-align:right}
+td .usd{display:block;font-size:12px;color:var(--muted)}
+tfoot td{font-weight:700;border-top:2px solid var(--line)}
+tr.sub td{background:#fbf3ec}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.pill.Fijo{background:#e6ebf3;color:var(--fijo)} .pill.Variable{background:#e3f0fc;color:#1b5fa6} .pill.Servicio{background:#fbe9dd;color:#a4501a}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.note{color:var(--muted);font-size:12px;margin-top:8px}
+.demo{background:#fff4d6;color:#7a5a00;text-align:center;padding:6px;font-size:12px;font-weight:600}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.cat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--card);text-align:left;font:inherit;color:inherit}
+.cat:hover{border-color:#b9c6da}
+.cat.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(31,111,235,.15)}
+.cat .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.cat .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.cat .m{font-size:17px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.cat .m .usd{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.cat .p{color:var(--muted);font-size:12px;margin-top:2px}
+.bar{height:4px;background:#eef1f6;border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%}
+.rep-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.rep-head h2{margin:0;font-size:18px;flex:1}
+.btn-sm{background:var(--navy);color:#fff;border:0;border-radius:9px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.lamina h3 .num{background:var(--navy);color:#fff;border-radius:6px;padding:1px 8px;font-size:12px}
+.up{color:var(--neg)} .down{color:var(--pos)}
+@media (max-width:800px){
+  header,main{padding-left:16px;padding-right:16px}
+  .grid2{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:landscape;margin:12mm}
+  body{background:#fff;font-size:12px}
+  header .link,.toolbar,.demo,.no-print{display:none!important}
+  header{background:#fff;color:var(--ink);padding:0 0 8px;border-bottom:2px solid var(--navy)}
+  main{padding:12px 0}
+  .card,.kpi{box-shadow:none;border:1px solid var(--line)}
+  .tbl.scroll{max-height:none;overflow:visible}
+  .lamina{break-inside:avoid;page-break-inside:avoid}
+  .lamina + .lamina{break-before:page;page-break-before:always}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="login">
+  <form class="login-card" id="loginForm">
+    <div class="brand">Jet Mach · Portal del cliente</div>
+    <h1 class="nAvion"></h1>
+    <p class="nCliente"></p>
+    <input type="password" id="pwd" placeholder="Contraseña" autocomplete="current-password" required>
+    <button class="btn" id="btnLogin" type="submit">Entrar</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="app" class="hidden">
+  <div class="demo hidden" id="demoBar">Vista de demostración con datos de ejemplo</div>
+  <header>
+    <div class="hwrap">
+      <div class="htitle">
+        <div class="brand">Jet Mach · Portal del cliente</div>
+        <h1><span class="nAvion" style="font-weight:700;opacity:1"></span> <span>· <span class="nCliente"></span></span></h1>
+      </div>
+      <div class="hmeta" id="updated"></div>
+      <button class="link" id="btnRefresh">Actualizar</button>
+      <button class="link" id="btnLogout">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <nav class="tabs" id="tabs">
+        <button class="tab on" data-t="resumen">Resumen</button>
+        <button class="tab" data-t="gastos">Gastos del avión</button>
+        <button class="tab" data-t="servicios">Pagos a Jet Mach</button>
+        <button class="tab" data-t="vuelos">Vuelos</button>
+        <button class="tab" data-t="reporte">Reporte</button>
+      </nav>
+      <div class="filters">
+        <select id="fAnio" aria-label="Año"></select>
+        <select id="fMes" aria-label="Mes"></select>
+        <span class="seg" title="Cómo mostrar las cifras">
+          <button data-esc="full">$ completo</button><button data-esc="k">En miles</button>
+        </span>
+      </div>
+    </div>
+
+    <div id="v-resumen" class="view"></div>
+    <div id="v-gastos" class="view hidden"></div>
+    <div id="v-servicios" class="view hidden"></div>
+    <div id="v-vuelos" class="view hidden"></div>
+    <div id="v-reporte" class="view hidden"></div>
+  </main>
+</section>
+
+<script>
+/* ===================== CONFIGURACIÓN ===================== */
+// Pega aquí la URL de la implementación web del Apps Script (termina en /exec)
+const API_URL = 'PEGAR_URL_APPS_SCRIPT';
+const AVION   = 'XA-BZN';          // matrícula que se muestra
+const CLIENTE = 'Inver';   // nombre del cliente que se muestra
+/* ======================================================== */
+document.title = AVION + ' · Jet Mach';
+document.querySelectorAll('.nAvion').forEach(e => e.textContent = AVION);
+document.querySelectorAll('.nCliente').forEach(e => e.textContent = CLIENTE);
+
+/*
+ * Modelo (vista del cliente):
+ *  - DATA.gastos   → gastos del avión (la mayoría los paga el cliente directo).
+ *  - DATA.ingresos → lo que Jet Mach le cobra al cliente por sus servicios
+ *                    (Admon y Guarda, Gestoría AOC, Despacho, Mantenimiento mensual).
+ *  - Costo total del avión = gastos del avión + servicios Jet Mach.
+ */
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MES_C = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const PAL = ['#0b2545','#1f6feb','#3b8bd9','#12805c','#e0a030','#8e5bd8','#d9534f','#2bb3a3','#6aa9e9','#a0522d','#9db4d3','#c77dba','#7a8b99','#b8a04a','#5d6d7e','#48c9b0'];
+const JM = 'Pagos a Jet Mach', COL_JM = '#e07b39', COL_RENTA = '#12805c';
+const KEY = 'pc_' + AVION.replace(/\W/g, '').toLowerCase() + '_clave';
+const isDemo = new URLSearchParams(location.search).has('demo');
+let DATA = null, charts = {}, tab = 'resumen', monGraf = 'MXN', catSel = '', semestre = '';
+let escala = (() => { try { return localStorage.getItem('pc_escala') || 'k'; } catch(e){ return 'k'; } })();
+
+const $ = id => document.getElementById(id);
+const ss = {
+  get(){ try { return sessionStorage.getItem(KEY); } catch(e){ return null; } },
+  set(v){ try { sessionStorage.setItem(KEY, v); } catch(e){} },
+  del(){ try { sessionStorage.removeItem(KEY); } catch(e){} }
+};
+
+/* ---------- Carga de datos ---------- */
+async function cargar(clave){
+  if (isDemo) return demoData();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(API_URL))
+    throw new Error('Falta poner la URL del Apps Script (/exec) en API_URL dentro de index.html');
+  const r = await fetch(API_URL, { method:'POST', body: JSON.stringify({ accion:'datos', clave }) });
+  const txt = await r.text();
+  let j;
+  try { j = JSON.parse(txt); }
+  catch(e){ throw new Error('El Apps Script no respondió con datos. Revisa que la implementación tenga acceso "Cualquier usuario" y esté en una versión nueva.'); }
+  if (!j.ok) throw new Error(j.error || 'Error');
+  return j;
+}
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const clave = $('pwd').value;
+  $('btnLogin').disabled = true; $('loginErr').textContent = '';
+  try { DATA = await cargar(clave); ss.set(clave); iniciar(); }
+  catch(err){ $('loginErr').textContent = err.message === 'Failed to fetch' ? 'No hay conexión con el servidor' : err.message; }
+  finally { $('btnLogin').disabled = false; }
+});
+$('btnLogout').onclick = () => { ss.del(); location.reload(); };
+$('btnRefresh').onclick = async () => {
+  $('btnRefresh').textContent = 'Actualizando…';
+  try { DATA = await cargar(ss.get()); COLCAT = null; render(); } catch(e){ ss.del(); location.reload(); }
+  $('btnRefresh').textContent = 'Actualizar';
+};
+
+/* ---------- Arranque y filtros ---------- */
+function iniciar(){
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  if (isDemo) $('demoBar').classList.remove('hidden');
+  DATA.gastos.forEach(g => { g.categoria = g.categoria || 'Otros'; });
+  const anios = [...new Set([...DATA.ingresos, ...DATA.gastos, ...DATA.vuelos].map(x => x.fecha.slice(0,4)))].sort().reverse();
+  const hoy = new Date().getFullYear().toString();
+  $('fAnio').innerHTML = '<option value="">Todos los años</option>' + anios.map(a => `<option ${a===hoy?'selected':''}>${a}</option>`).join('');
+  $('fMes').innerHTML = '<option value="">Todo el año</option>' + MESES.map((m,i) => `<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
+  ['fAnio','fMes'].forEach(id => $(id).onchange = () => { catSel = ''; render(); });
+  document.querySelectorAll('[data-esc]').forEach(b => b.onclick = () => {
+    escala = b.dataset.esc;
+    try { localStorage.setItem('pc_escala', escala); } catch(e){}
+    render();
+  });
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => irA(b.dataset.t));
+  render();
+}
+function irA(t){
+  tab = t;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'v-' + t));
+  render();
+}
+
+/* ---------- Utilidades ---------- */
+const F = () => ({ anio: $('fAnio').value, mes: $('fMes').value });
+const enPeriodo = (x, f) => (!f.anio || x.fecha.startsWith(f.anio)) && (!f.mes || x.fecha.slice(5,7) === f.mes);
+const suma = a => a.reduce((s, x) => s + x.monto, 0);
+const sumaM = (a, mon) => suma(a.filter(x => x.moneda === mon));
+/** Totales por moneda, sin conversión: { MXN, USD } */
+const porMon = a => ({ MXN: sumaM(a, 'MXN'), USD: sumaM(a, 'USD') });
+const add = (...xs) => xs.reduce((s, t) => ({ MXN: s.MXN + t.MXN, USD: s.USD + t.USD }), { MXN:0, USD:0 });
+const div = (t, n) => ({ MXN: n ? t.MXN / n : 0, USD: n ? t.USD / n : 0 });
+const hayUSD = () => [...DATA.ingresos, ...DATA.gastos].some(x => x.moneda === 'USD');
+/** Cifras completas ($1,234,567.89 MXN) o en miles ($1,234.6k MXN) según el botón */
+const money = (n, mon = 'MXN') => {
+  const a = Math.abs(n), s = n < 0 ? '−' : '';
+  if (escala === 'k' && a < 0.5) return '$0 ' + mon;
+  if (escala === 'k') return s + '$' + (a / 1000).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 1 }) + 'k ' + mon;
+  return s + '$' + a.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + mon;
+};
+/** Monto en MXN y, si hay, una segunda línea en USD */
+const mm = t => money(t.MXN, 'MXN') + (Math.abs(t.USD) > 0.004 ? `<span class="usd">${money(t.USD, 'USD')}</span>` : '');
+const moneyK = n => { const a = Math.abs(n); return (n<0?'−':'') + '$' + (a >= 1e6 ? (a/1e6).toFixed(1)+'M' : a >= 1e3 ? (a/1e3).toFixed(0)+'k' : a.toFixed(0)); };
+const hm = min => `${Math.floor(min/60)}:${String(Math.round(min%60)).padStart(2,'0')} h`;
+const fFecha = s => { const [y,m,d] = s.split('-'); return `${d}/${MES_C[+m-1]}/${y}`; };
+const periodoTxt = f => f.mes ? `${MESES[+f.mes-1]} ${f.anio || ''}` : (f.anio || 'Todo el historial');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pctTxt = (v, t) => t ? (v / t * 100).toFixed(1) + '%' : '—';
+const nombreServicio = c => /handling/i.test(c || '') ? 'Handling' : String(c || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\$[\d,\.]+/g, '').replace(/\s+/g, ' ').trim() || 'Servicio';
+
+function mesesEje(f){
+  if (f.anio) return MESES.map((_, i) => `${f.anio}-${String(i+1).padStart(2,'0')}`);
+  const todos = [...DATA.ingresos, ...DATA.gastos, ...DATA.vuelos].map(x => x.fecha.slice(0,7)).sort();
+  if (!todos.length) return [];
+  const out = []; let [y, m] = todos[0].split('-').map(Number);
+  const [ly, lm] = todos[todos.length-1].split('-').map(Number);
+  while (y < ly || (y === ly && m <= lm)) { out.push(`${y}-${String(m).padStart(2,'0')}`); if (++m > 12){ m = 1; y++; } }
+  return out;
+}
+const etiquetaMes = k => { const [y,m] = k.split('-'); return `${MES_C[+m-1]} ${y.slice(2)}`; };
+const porMes = (lista, k) => lista.filter(x => x.fecha.startsWith(k));
+const hoyK = () => new Date().toISOString().slice(0,7);
+
+let COLCAT = null;
+function colorCat(c){
+  if (c === JM) return COL_JM;
+  if (!COLCAT){
+    const tot = {}; DATA.gastos.forEach(g => tot[g.categoria] = (tot[g.categoria] || 0) + g.monto);
+    COLCAT = {}; Object.keys(tot).sort((a,b) => tot[b] - tot[a]).forEach((k,i) => COLCAT[k] = k === 'Otros' ? '#c4ccd8' : PAL[i % PAL.length]);
+  }
+  return COLCAT[c] || '#c4ccd8';
+}
+/** Agrupa gastos por categoría → [{cat, t, n, fijo, vari, tipo}] */
+function desglose(gastos){
+  const g = {};
+  gastos.forEach(x => {
+    const o = g[x.categoria] = g[x.categoria] || { cat:x.categoria, items:[], tipos:new Set() };
+    o.items.push(x); o.tipos.add(x.tipo);
+  });
+  return Object.values(g).map(o => ({ cat:o.cat, t:porMon(o.items), n:o.items.length,
+    fijo:porMon(o.items.filter(x => x.tipo === 'Fijo')), vari:porMon(o.items.filter(x => x.tipo === 'Variable')),
+    tipo: o.tipos.size > 1 ? 'Fijo y variable' : [...o.tipos][0] }))
+    .sort((a,b) => (b.t.MXN + b.t.USD) - (a.t.MXN + a.t.USD));
+}
+/** Totales del periodo desde la vista del cliente */
+function totales(f){
+  const gas = DATA.gastos.filter(x => enPeriodo(x,f)), srv = DATA.ingresos.filter(x => enPeriodo(x,f));
+  const tF = porMon(gas.filter(x => x.tipo === 'Fijo')), tV = porMon(gas.filter(x => x.tipo === 'Variable')), tS = porMon(srv);
+  const min = DATA.vuelos.filter(x => enPeriodo(x,f)).reduce((s,x) => s + x.minutos, 0);
+  const tSF = porMon(srv.filter(x => x.tipo !== 'Variable')), tSV = porMon(srv.filter(x => x.tipo === 'Variable'));
+  // Costo variable para el costo por hora: gastos variables + servicios variables (handling)
+  const tVH = add(tV, tSV);
+  const ren = (DATA.rentas || []).filter(x => enPeriodo(x,f)), tR = porMon(ren);
+  const tot = add(tF, tV, tS);
+  return { gas, srv, ren, tR, tF, tV, tS, tSF, tSV, tVH, tG: add(tF, tV), tot, neto: add(tot, { MXN:-tR.MXN, USD:-tR.USD }), hayRenta: ren.length > 0, min, h: min / 60 };
+}
+
+/* ---------- Render ---------- */
+function render(){
+  $('updated').textContent = 'Actualizado: ' + new Date(DATA.actualizado).toLocaleString('es-MX', { dateStyle:'medium', timeStyle:'short' });
+  document.querySelectorAll('[data-esc]').forEach(b => b.classList.toggle('on', b.dataset.esc === escala));
+  Object.values(charts).forEach(c => c.destroy()); charts = {};
+  ({ resumen: vResumen, gastos: vGastos, servicios: vServicios, vuelos: vVuelos, reporte: vReporte })[tab](F());
+  document.querySelectorAll('[data-mon]').forEach(b => b.onclick = () => { monGraf = b.dataset.mon; render(); });
+}
+
+function kpi(l, v, s = '', cls = ''){ return `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`; }
+function tabla(cols, filas, pie, scroll){
+  if (!filas.length) return '<div class="empty">Sin movimientos en este periodo</div>';
+  return `<div class="tbl ${scroll ? 'scroll' : ''}"><table><thead><tr>${cols.map(c => `<th class="${c.n?'n':''}">${c.t}</th>`).join('')}</tr></thead>
+    <tbody>${filas.map(r => `<tr${r.cls ? ` class="${r.cls}"` : ''}>${r.map((v,i) => `<td class="${cols[i].n?'n':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody>
+    ${pie ? `<tfoot><tr>${pie.map((v,i) => `<td class="${cols[i].n?'n':''}">${v}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`;
+}
+const segMon = () => hayUSD() ? `<span class="seg no-print">${['MXN','USD'].map(m => `<button data-mon="${m}" class="${m===monGraf?'on':''}">${m}</button>`).join('')}</span>` : `<small>MXN</small>`;
+const legend = { position:'bottom', labels:{ boxWidth:10, usePointStyle:true, font:{ family:'Inter', size:11 } } };
+const baseOpts = (extra = {}) => ({
+  responsive:true, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
+  plugins:{ legend,
+            tooltip:{ filter: c => c.raw !== 0 && c.raw !== null, callbacks:{ label: c => `${c.dataset.label}: ${(extra.fmt || (v => money(v, monGraf)))(c.raw)}` } } },
+  scales:{ x:{ stacked:!!extra.stacked, grid:{ display:false }, ticks:{ font:{ family:'Inter' } } },
+           y:{ stacked:!!extra.stacked, grid:{ color:'#eef1f6' }, ticks:{ font:{ family:'Inter' }, callback: extra.yfmt || moneyK } } },
+  ...(extra.opts || {})
+});
+function dona(id, filas){
+  charts[id] = new Chart($(id), { type:'doughnut',
+    data:{ labels: filas.map(r => r.cat), datasets:[{ data: filas.map(r => r.v), backgroundColor: filas.map(r => colorCat(r.cat)), borderWidth:2, borderColor:'#fff' }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'62%',
+      plugins:{ legend, tooltip:{ callbacks:{ label: c => `${c.label}: ${money(c.raw, monGraf)}` } } } }
+  });
+}
+/** Barras apiladas por mes: fijos, variables y servicios Jet Mach */
+function barrasCosto(id, eje){
+  const gm = DATA.gastos.filter(x => x.moneda === monGraf), sm = DATA.ingresos.filter(x => x.moneda === monGraf);
+  charts[id] = new Chart($(id), { type:'bar', data:{ labels: eje.map(etiquetaMes), datasets:[
+    { label:'Gastos fijos', data: eje.map(k => suma(porMes(gm.filter(x => x.tipo==='Fijo'), k))), backgroundColor:'#0b2545' },
+    { label:'Gastos variables', data: eje.map(k => suma(porMes(gm.filter(x => x.tipo==='Variable'), k))), backgroundColor:'#3b8bd9' },
+    { label: JM, data: eje.map(k => suma(porMes(sm, k))), backgroundColor: COL_JM }
+  ]}, options: baseOpts({ stacked:true }) });
+}
+
+/* ---- 1. Resumen ---- */
+function vResumen(f){
+  const T = totales(f);
+  const des = desglose(T.gas);
+  const eje = mesesEje(f);
+  $('v-resumen').innerHTML = `
+    <div class="kpis">
+      ${T.hayRenta
+        ? kpi('Costo neto de su avión', mm(T.neto), `Costo ${money(T.tot.MXN)} − rentas ${money(T.tR.MXN)}`, 'main')
+        : kpi('Costo total de su avión', mm(T.tot), periodoTxt(f) + ' · gastos + pagos a Jet Mach', 'main')}
+      ${kpi('Gastos fijos', mm(T.tF), pctTxt(T.tF.MXN, T.tot.MXN) + ' del costo total')}
+      ${kpi('Gastos variables', mm(T.tV), pctTxt(T.tV.MXN, T.tot.MXN) + ' del costo total')}
+      ${kpi(JM, mm(T.tS), `Fijos ${money(T.tSF.MXN)} · variables ${money(T.tSV.MXN)}`)}
+      ${T.hayRenta ? kpi('Ingresos por renta de su avión', `<span class="pos">${mm(T.tR)}</span>`, `${T.ren.length} renta(s) a terceros · a su favor`) : ''}
+      ${kpi('Horas voladas', hm(T.min), periodoTxt(f))}
+      ${kpi('Costo por hora', T.min ? mm(div(T.tVH, T.h)) : '—', T.min ? 'Variables (incl. handling) ÷ horas · total: ' + money(T.tot.MXN / T.h) : 'Sin horas registradas')}
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Costo de su avión por mes ${segMon()}</h3><div class="chart"><canvas id="cR1"></canvas></div></div>
+      <div class="card"><h3>¿En qué se va el dinero? <small>${periodoTxt(f)}</small></h3><div class="chart"><canvas id="cR2"></canvas></div></div>
+    </div>
+    <div class="card"><h3>Costo por categoría <small>${periodoTxt(f)} · sin IVA</small></h3>
+      ${tabla([{t:'Categoría'},{t:'Fijos',n:1},{t:'Variables',n:1},{t:'Total',n:1},{t:'% del costo',n:1}],
+        [...des.map(r => [`<span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${colorCat(r.cat)};margin-right:6px"></span>${esc(r.cat)}`, mm(r.fijo), mm(r.vari), mm(r.t), pctTxt(r.t.MXN, T.tot.MXN)]),
+         Object.assign([`<span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${COL_JM};margin-right:6px"></span>${JM}`, mm(T.tSF), mm(T.tSV), mm(T.tS), pctTxt(T.tS.MXN, T.tot.MXN)], { cls:'sub' })],
+        ['Costo total', mm(add(T.tF, T.tSF)), mm(add(T.tV, T.tSV)), mm(T.tot), '100%'])}
+      ${T.hayRenta ? `<div class="tbl" style="margin-top:8px"><table><tbody>
+        <tr><td><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${COL_RENTA};margin-right:6px"></span>Ingresos por renta de su avión a terceros</td><td class="n pos">−${mm(T.tR)}</td></tr>
+        <tr><td><b>Costo neto</b></td><td class="n"><b>${mm(T.neto)}</b></td></tr></tbody></table></div>` : ''}
+      ${T.hayRenta ? `<div class="card" style="box-shadow:none;border:1px solid var(--line);margin:12px 0 0"><h3>Rentas de su avión a terceros <small>${periodoTxt(f)}</small></h3>
+        ${tabla([{t:'Fecha'},{t:'Concepto'},{t:'Monto',n:1}], T.ren.sort((a,b) => b.fecha.localeCompare(a.fecha)).map(x => [fFecha(x.fecha), esc(x.concepto), money(x.monto, x.moneda)]), ['Total','',mm(T.tR)])}
+        <div class="note">Ingreso a su favor: se resta del costo de su avión.</div></div>` : ''}
+      <div class="note no-print"><a href="#" onclick="irA('gastos');return false">Ver el detalle de cada gasto →</a> · <a href="#" onclick="irA('servicios');return false">Ver los pagos a Jet Mach →</a></div></div>`;
+  barrasCosto('cR1', eje);
+  const filas = [...des.map(r => ({ cat:r.cat, v:r.t[monGraf] })), { cat:JM, v:T.tS[monGraf] }].filter(r => r.v > 0);
+  dona('cR2', filas);
+}
+
+/* ---- 2. Gastos del avión ---- */
+function vGastos(f){
+  const T = totales(f);
+  const des = desglose(T.gas);
+  if (catSel && !des.some(r => r.cat === catSel)) catSel = '';
+  const det = T.gas.filter(x => !catSel || x.categoria === catSel).sort((a,b) => b.fecha.localeCompare(a.fecha));
+  const conPagador = T.gas.some(x => x.pagadoPor);
+  const eje = mesesEje(f);
+  $('v-gastos').innerHTML = `
+    <div class="kpis">
+      ${kpi('Gastos del avión', mm(T.tG), periodoTxt(f))}
+      ${kpi('Gastos fijos', mm(T.tF), pctTxt(T.tF.MXN, T.tG.MXN) + ' de los gastos')}
+      ${kpi('Gastos variables', mm(T.tV), pctTxt(T.tV.MXN, T.tG.MXN) + ' de los gastos')}
+    </div>
+    <div class="card"><h3>Desglose por categoría <small>Toca una para ver su detalle</small></h3>
+      ${des.length ? `<div class="cats">${des.map(r => `
+        <button class="cat ${r.cat===catSel?'on':''}" data-cat="${esc(r.cat)}">
+          <div class="t"><span class="dot" style="background:${colorCat(r.cat)}"></span>${esc(r.cat)}</div>
+          <div class="m">${mm(r.t)}</div>
+          <div class="p">${pctTxt(r.t.MXN, T.tG.MXN)} · ${r.n} mov. · ${r.tipo}</div>
+          <div class="bar"><i style="width:${T.tG.MXN ? Math.min(100, r.t.MXN/T.tG.MXN*100) : 0}%;background:${colorCat(r.cat)}"></i></div>
+        </button>`).join('')}</div>` : '<div class="empty">Sin gastos en este periodo</div>'}
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Gastos por mes y categoría ${segMon()}</h3><div class="chart"><canvas id="cGM"></canvas></div></div>
+      <div class="card"><h3>Fijos vs. variables ${segMon()}</h3><div class="chart"><canvas id="cGF"></canvas></div></div>
+    </div>
+    <div class="card"><h3>Detalle de movimientos <small>${catSel ? esc(catSel) + ' · ' : ''}${periodoTxt(f)}</small>
+      ${catSel ? `<button class="btn-sm no-print" style="margin-left:auto;padding:5px 10px;font-size:12px" data-cat="">Ver todas</button>` : ''}</h3>
+      ${tabla([{t:'Fecha'},{t:'Categoría'},{t:'Concepto'},{t:'Tipo'}, ...(conPagador ? [{t:'Pagado por'}] : []), {t:'Monto',n:1}],
+        det.map(x => [fFecha(x.fecha), esc(x.categoria), esc(x.concepto), `<span class="pill ${x.tipo}">${x.tipo}</span>`, ...(conPagador ? [esc(x.pagadoPor || 'Jet Mach')] : []), money(x.monto, x.moneda)]),
+        ['Total','','','', ...(conPagador ? [''] : []), mm(porMon(det))], true)}
+      <div class="note">Montos sin IVA.</div></div>`;
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { catSel = b.dataset.cat === catSel ? '' : b.dataset.cat; render(); });
+  const gm = DATA.gastos.filter(x => x.moneda === monGraf);
+  const cats = desglose(T.gas.filter(x => x.moneda === monGraf)).map(r => r.cat);
+  charts.gm = new Chart($('cGM'), { type:'bar',
+    data:{ labels: eje.map(etiquetaMes), datasets: cats.map(c => ({ label:c, data: eje.map(k => suma(porMes(gm.filter(x => x.categoria === c), k))), backgroundColor: colorCat(c) })) },
+    options: baseOpts({ stacked:true }) });
+  charts.gf = new Chart($('cGF'), { type:'bar',
+    data:{ labels: eje.map(etiquetaMes), datasets:[
+      { label:'Fijos', data: eje.map(k => suma(porMes(gm.filter(x=>x.tipo==='Fijo'), k))), backgroundColor:'#0b2545' },
+      { label:'Variables', data: eje.map(k => suma(porMes(gm.filter(x=>x.tipo==='Variable'), k))), backgroundColor:'#3b8bd9' } ]},
+    options: baseOpts({ stacked:true }) });
+}
+
+/* ---- 3. Pagos a Jet Mach ---- */
+function vServicios(f){
+  const srv = DATA.ingresos.filter(x => enPeriodo(x,f));
+  const tS = porMon(srv);
+  const eje = mesesEje(f).filter(k => !f.mes || k.slice(5) === f.mes);
+  const mesesCon = [...new Set(srv.map(x => x.fecha.slice(0,7)))];
+  const nombres = [...new Set(srv.map(x => (x.servicio || nombreServicio(x.concepto))))];
+  const ejeTabla = eje.filter(k => mesesCon.includes(k));
+  $('v-servicios').innerHTML = `
+    <div class="kpis">
+      ${kpi(JM, mm(tS), periodoTxt(f), 'main')}
+      ${kpi('Promedio mensual', mm(div(tS, mesesCon.length)), `${mesesCon.length} ${mesesCon.length === 1 ? 'mes' : 'meses'} con cargos`)}
+      ${kpi('Conceptos', nombres.length, nombres.join(' · '))}
+    </div>
+    <div class="card"><h3>Pagos a Jet Mach por mes ${segMon()}</h3><div class="chart"><canvas id="cS"></canvas></div></div>
+    <div class="card"><h3>Pagos por mes y concepto <small>${periodoTxt(f)}</small></h3>
+      ${tabla([{t:'Mes'}, ...nombres.map(n => ({ t:esc(n), n:1 })), {t:'Total',n:1}],
+        ejeTabla.map(k => { const it = porMes(srv, k);
+          return [MESES[+k.slice(5)-1] + ' ' + k.slice(0,4), ...nombres.map(n => mm(porMon(it.filter(x => (x.servicio || nombreServicio(x.concepto)) === n)))), mm(porMon(it))]; }),
+        ['Total', ...nombres.map(n => mm(porMon(srv.filter(x => (x.servicio || nombreServicio(x.concepto)) === n)))), mm(tS)])}</div>
+    <div class="card"><h3>Detalle de cargos</h3>
+      ${(() => { const est = srv.some(x => x.estatus);
+        return tabla([{t:'Fecha'},{t:'Concepto'}, ...(est ? [{t:'Estatus'}] : []), {t:'Monto',n:1}],
+          srv.sort((a,b) => b.fecha.localeCompare(a.fecha)).map(x => [fFecha(x.fecha), esc(x.concepto), ...(est ? [esc(x.estatus || '—')] : []), money(x.monto, x.moneda)]),
+          ['Total','', ...(est ? [''] : []), mm(tS)], true); })()}
+      <div class="note">Lo que Jet Mach le cobra por su avión: cargos mensuales (membresía, horas de vuelo, administración, guarda, gestoría, despacho, mantenimiento, etc.) y handling por operación. Montos sin IVA.</div></div>`;
+  const sm = DATA.ingresos.filter(x => x.moneda === monGraf);
+  charts.s = new Chart($('cS'), { type:'bar',
+    data:{ labels: eje.map(etiquetaMes), datasets: nombres.map((n,i) => ({ label:n, data: eje.map(k => suma(porMes(sm.filter(x => (x.servicio || nombreServicio(x.concepto)) === n), k))), backgroundColor: ['#e07b39','#f0a46c','#b85a1e','#f6c9a6','#8a4416'][i % 5] })) },
+    options: baseOpts({ stacked:true }) });
+}
+
+/* ---- 4. Vuelos ---- */
+function vVuelos(f){
+  const T = totales(f);
+  const vue = DATA.vuelos.filter(x => enPeriodo(x,f));
+  const eje = mesesEje(f);
+  $('v-vuelos').innerHTML = `
+    <div class="kpis">
+      ${kpi('Horas voladas', hm(T.min), periodoTxt(f))}
+      ${kpi('Registros de vuelo', vue.length, vue.length ? `Promedio ${hm(T.min / vue.length)} por registro` : '')}
+      ${kpi('Costo por hora de vuelo', T.min ? mm(div(T.tVH, T.h)) : '—', 'Variables (incl. handling) ÷ horas voladas')}
+      ${kpi('Costo total por hora', T.min ? mm(div(T.tot, T.h)) : '—', 'Costo total de su avión ÷ horas')}
+    </div>
+    <div class="card"><h3>Horas voladas por mes</h3><div class="chart"><canvas id="cV"></canvas></div></div>
+    <div class="card"><h3>Bitácora de vuelos <small>${periodoTxt(f)}</small></h3>
+      ${tabla([{t:'Fecha'},{t:'Origen'},{t:'Destino'},{t:'Tiempo',n:1},{t:'Notas'}],
+        vue.sort((a,b) => b.fecha.localeCompare(a.fecha)).map(x => [fFecha(x.fecha), esc(x.origen), esc(x.destino), hm(x.minutos), esc(x.notas)]),
+        ['Total','','',hm(T.min),''])}</div>`;
+  charts.v = new Chart($('cV'), { type:'bar',
+    data:{ labels: eje.map(etiquetaMes), datasets:[{ label:'Horas', data: eje.map(k => porMes(DATA.vuelos, k).reduce((s,x) => s + x.minutos, 0) / 60), backgroundColor:'#1f6feb', borderRadius:4 }] },
+    options: baseOpts({ fmt: v => hm(v * 60), yfmt: v => v + ' h', opts:{ plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: c => hm(c.raw * 60) } } } } })
+  });
+}
+
+/* ---- 5. Reporte (láminas) ---- */
+function vReporte(f){
+  const anios = [...new Set([...DATA.ingresos, ...DATA.gastos, ...DATA.vuelos].map(x => x.fecha.slice(0,4)))].sort();
+  const anio = f.anio || anios[anios.length - 1] || String(new Date().getFullYear());
+  const prev = String(+anio - 1);
+  if (!semestre) semestre = (anio === String(new Date().getFullYear()) && new Date().getMonth() < 6) ? 'S1' : 'S2';
+  const mesesS = (semestre === 'S1' ? [1,2,3,4,5,6] : [7,8,9,10,11,12]).map(m => `${anio}-${String(m).padStart(2,'0')}`);
+  const enSem = x => mesesS.includes(x.fecha.slice(0,7));
+  const semTxt = `${semestre === 'S1' ? 'Enero – Junio' : 'Julio – Diciembre'} ${anio}`;
+
+  const horasMes = (y, m) => DATA.vuelos.filter(x => x.fecha.startsWith(`${y}-${String(m).padStart(2,'0')}`)).reduce((s,x) => s + x.minutos, 0);
+  const hA = MESES.map((_,i) => horasMes(anio, i+1)), hP = MESES.map((_,i) => horasMes(prev, i+1));
+  const sA = hA.reduce((a,b) => a+b, 0), sP = hP.reduce((a,b) => a+b, 0);
+  const regA = DATA.vuelos.filter(x => x.fecha.startsWith(anio)).length;
+
+  const costo = mesesS.map(k => {
+    const g = porMes(DATA.gastos, k);
+    const fi = porMon(g.filter(x => x.tipo === 'Fijo')), va = porMon(g.filter(x => x.tipo === 'Variable')), s = porMon(porMes(DATA.ingresos, k));
+    const rn = porMon(porMes(DATA.rentas || [], k));
+    return { k, fi, va, s, rn, t: add(fi, va, s), n: add(fi, va, s, { MXN:-rn.MXN, USD:-rn.USD }) };
+  });
+  const TC = costo.reduce((a, r) => ({ fi:add(a.fi,r.fi), va:add(a.va,r.va), s:add(a.s,r.s), rn:add(a.rn,r.rn), t:add(a.t,r.t), n:add(a.n,r.n) }), { fi:add(), va:add(), s:add(), rn:add(), t:add(), n:add() });
+  const conRenta = (DATA.rentas || []).some(x => mesesS.includes(x.fecha.slice(0,7)));
+
+  const gasSem = DATA.gastos.filter(enSem);
+  const desF = desglose(gasSem.filter(x => x.tipo === 'Fijo')), desV = desglose(gasSem.filter(x => x.tipo === 'Variable'));
+
+  const Q = [1,2,3,4].map(q => [1,2,3].map(j => `${anio}-${String((q-1)*3 + j).padStart(2,'0')}`));
+  const varAnio = DATA.gastos.filter(x => x.tipo === 'Variable' && x.fecha.startsWith(anio));
+  const catsV = desglose(varAnio).map(r => r.cat);
+  const qVal = (c, q, mon) => sumaM(varAnio.filter(x => (!c || x.categoria === c) && Q[q].includes(x.fecha.slice(0,7))), mon);
+  // Solo trimestres ya cerrados (el trimestre en curso no se compara porque está incompleto)
+  const qCon = [0,1,2,3].filter(q => Q[q][2] < hoyK() && (qVal('', q, 'MXN') || qVal('', q, 'USD')));
+  const qa = qCon[qCon.length-1], qb = qCon[qCon.length-2];
+  const delta = (c, mon) => { if (qa === undefined || qb === undefined) return '—'; const a = qVal(c, qa, mon), b = qVal(c, qb, mon); if (!b) return a ? 'nuevo' : '—'; const d = (a - b) / b * 100; return `<span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}%</span>`; };
+
+  $('v-reporte').innerHTML = `
+    <div class="rep-head">
+      <h2>Reporte ${semTxt} · ${AVION}</h2>
+      <span class="seg no-print">${['S1','S2'].map(s => `<button data-sem="${s}" class="${s===semestre?'on':''}">${s === 'S1' ? '1er semestre' : '2º semestre'}</button>`).join('')}</span>
+      ${segMon()}
+      <button class="btn-sm no-print" onclick="window.print()">Imprimir / PDF</button>
+    </div>
+
+    <div class="card lamina"><h3><span class="num">1</span> Horas de vuelo ${anio} vs. ${prev}</h3>
+      <div class="kpis" style="margin-bottom:10px">
+        ${kpi('Horas ' + anio, hm(sA))}${kpi('Horas ' + prev, hm(sP))}
+        ${kpi('Variación', sP ? ((sA - sP) / sP * 100 > 0 ? '▲ ' : '▼ ') + Math.abs((sA - sP) / sP * 100).toFixed(1) + '%' : '—', 'Año contra año anterior')}
+        ${kpi('Registros ' + anio, regA)}
+      </div>
+      <div class="chart"><canvas id="cRp1"></canvas></div>
+      ${tabla([{t:'Mes'},{t:'Horas ' + prev,n:1},{t:'Horas ' + anio,n:1}],
+        MESES.map((m,i) => [m, hm(hP[i]), hm(hA[i])]).filter((r,i) => hA[i] || hP[i]),
+        ['Total', hm(sP), hm(sA)])}
+    </div>
+
+    <div class="card lamina"><h3><span class="num">2</span> Costo del semestre <small>${semTxt}</small></h3>
+      <div class="chart"><canvas id="cRp2"></canvas></div>
+      ${tabla([{t:'Mes'},{t:'Gastos fijos',n:1},{t:'Gastos variables',n:1},{t:JM,n:1},{t:'Costo total',n:1}, ...(conRenta ? [{t:'Renta a terceros',n:1},{t:'Costo neto',n:1}] : [])],
+        costo.map(r => [MESES[+r.k.slice(5)-1], mm(r.fi), mm(r.va), mm(r.s), mm(r.t), ...(conRenta ? [`<span class="pos">${r.rn.MXN || r.rn.USD ? '−' + mm(r.rn) : '—'}</span>`, mm(r.n)] : [])]),
+        ['Total semestre', mm(TC.fi), mm(TC.va), mm(TC.s), mm(TC.t), ...(conRenta ? ['−' + mm(TC.rn), mm(TC.n)] : [])])}
+    </div>
+
+    <div class="card lamina"><h3><span class="num">3</span> Gastos fijos y variables por categoría <small>${semTxt}</small></h3>
+      <div class="grid2" style="grid-template-columns:1fr 1fr;margin-bottom:0">
+        <div>${tabla([{t:'Gastos fijos'},{t:'Monto',n:1},{t:'%',n:1}],
+          desF.map(r => [esc(r.cat), mm(r.t), pctTxt(r.t.MXN, TC.fi.MXN)]), ['Total fijos', mm(TC.fi), '100%'])}</div>
+        <div>${tabla([{t:'Gastos variables'},{t:'Monto',n:1},{t:'%',n:1}],
+          desV.map(r => [esc(r.cat), mm(r.t), pctTxt(r.t.MXN, TC.va.MXN)]), ['Total variables', mm(TC.va), '100%'])}</div>
+      </div>
+      <div class="note">Además, ${JM}: ${mm(TC.s)} en el semestre.</div>
+    </div>
+
+    <div class="card lamina"><h3><span class="num">4</span> Variación de gastos variables por trimestre <small>${anio}${qa !== undefined && qb !== undefined ? ` · Δ = T${qa+1} vs. T${qb+1}` : ''}</small></h3>
+      <div class="chart"><canvas id="cRp4"></canvas></div>
+      ${tabla([{t:'Categoría'},{t:'T1',n:1},{t:'T2',n:1},{t:'T3',n:1},{t:'T4',n:1},{t:'Δ',n:1}],
+        catsV.map(c => [esc(c), ...[0,1,2,3].map(q => mm({ MXN:qVal(c,q,'MXN'), USD:qVal(c,q,'USD') })), delta(c, 'MXN')]),
+        ['Total variables', ...[0,1,2,3].map(q => mm({ MXN:qVal('',q,'MXN'), USD:qVal('',q,'USD') })), delta('', 'MXN')])}
+      <div class="note">▲ subió · ▼ bajó: último trimestre cerrado contra el anterior (MXN). El trimestre en curso se muestra pero no se compara. Montos sin IVA.</div>
+    </div>`;
+
+  document.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => { semestre = b.dataset.sem; render(); });
+  charts.rp1 = new Chart($('cRp1'), { type:'bar',
+    data:{ labels: MES_C, datasets:[
+      { label: prev, data: hP.map(v => v/60), backgroundColor:'#c4ccd8', borderRadius:4 },
+      { label: anio, data: hA.map(v => v/60), backgroundColor:'#1f6feb', borderRadius:4 } ]},
+    options: baseOpts({ fmt: v => hm(v*60), yfmt: v => v + ' h' }) });
+  barrasCosto('cRp2', mesesS);
+  charts.rp4 = new Chart($('cRp4'), { type:'bar',
+    data:{ labels:['T1','T2','T3','T4'], datasets: catsV.map(c => ({ label:c, data:[0,1,2,3].map(q => qVal(c, q, monGraf)), backgroundColor: colorCat(c) })) },
+    options: baseOpts({ stacked:true }) });
+}
+
+/* ---------- Datos de demostración (?demo) ---------- */
+function demoData(){
+  const srv = [], gas = [], vue = [];
+  const servicios = [['Admon y Guarda (80,000 y 50,000)',130000],['Gestoria AOC ( 80,000 mensuales)',6600],['Despacho $4,000',4082.4],['Mantenimiento mensual ($45,000)',45927]];
+  const fijos = [['Arrendamiento','WAYAK AVIACION',3150000],['Seguros','POLIZA DE SEGURO AVIONES',90000],['Nómina y prestaciones','Nomina Cap.',15000],['Suscripciones y navegación','JEPPESEN FORE FLIGHT',14000]];
+  const vars = [['Combustible','WORLD FUEL',290000],['Mantenimiento','EMBRAER',120000],['Handling y aeropuerto','HANDLING',18000],['Viáticos de tripulación','VIATICOS PILOTOS',17000],['Administración y legal','REYES AVIACION',28000],['Capacitación','EMBRAER CAE TRAINING',50000],['Comisiones bancarias','COMISION BANCARIA',1800],['Tarjeta corporativa','AMERICAN EXPRESS',30000]];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let y = 2025; y <= 2026; y++) for (let m = 1; m <= 12; m++){
+    if (y === 2026 && m > 11) break;
+    const k = `${y}-${String(m).padStart(2,'0')}`;
+    servicios.forEach(([c,v]) => srv.push({ fecha:`${k}-05`, concepto:c, monto:v, moneda:'MXN', estatus:'' }));
+    fijos.forEach(([cat,c,b]) => gas.push({ fecha:`${k}-${String(5+Math.floor(rnd()*20)).padStart(2,'0')}`, concepto:c, proveedor:c, monto: Math.round(b*(0.95+rnd()*0.1)), moneda:'MXN', tipo:'Fijo', categoria:cat, pagadoPor:'Cliente' }));
+    vars.forEach(([cat,c,b]) => { if (rnd() > 0.15) gas.push({ fecha:`${k}-${String(2+Math.floor(rnd()*26)).padStart(2,'0')}`, concepto:c, proveedor:c, monto: Math.round(b*(0.6+rnd()*0.9)), moneda:'MXN', tipo:'Variable', categoria:cat, pagadoPor:'Cliente' }); });
+    if (rnd() > 0.5) gas.push({ fecha:`${k}-15`, concepto:'SIGNATURE FLIGHT SUPPORT ORLANDO', proveedor:'SIGNATURE', monto: Math.round(1500+rnd()*2500), moneda:'USD', tipo:'Variable', categoria:'Handling y aeropuerto', pagadoPor:'Cliente' });
+    const nv = 3 + Math.floor(rnd()*5);
+    for (let i = 0; i < nv; i++) vue.push({ fecha:`${k}-${String(1+Math.floor(rnd()*27)).padStart(2,'0')}`, origen:'MMAN', destino:['MMMX','MMUN','KHOU','MMGL'][Math.floor(rnd()*4)], minutos: 50 + Math.floor(rnd()*150), notas:'' });
+  }
+  return { ok:true, matricula:AVION, cliente:CLIENTE, actualizado:new Date().toISOString(), ingresos:srv, gastos:gas, rentas:[], vuelos:vue };
+}
+
+/* ---------- Arranque automático ---------- */
+(async () => {
+  if (isDemo){ DATA = demoData(); return iniciar(); }
+  const c = ss.get();
+  if (c){ try { DATA = await cargar(c); iniciar(); } catch(e){ ss.del(); } }
+})();
+</script>
+</body>
+</html>
